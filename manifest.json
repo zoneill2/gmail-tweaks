@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Gmail Code Copy",
+  "version": "1.0.0",
+  "description": "Adds a one-click copy button for verification codes in Gmail's inbox and open emails.",
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["extract.js", "content.js"],
+      "css": ["style.css"],
+      "run_at": "document_start"
+    }
+  ]
+}
