@@ -1,17 +1,41 @@
+:root {
+  --gq-primary: #0b57d0;
+  --gq-primary-hover: #0842a0;
+  --gq-on-primary: #fff;
+  --gq-done: #146c2e;
+  --gq-on-done: #fff;
+  --gq-surface: #fff;
+  --gq-surface-hover: #f0f4f9;
+  --gq-text: #1f1f1f;
+  --gq-outline: #747775;
+}
+/* Set by content.js when Gmail is showing a dark theme */
+:root[data-gq-dark] {
+  --gq-primary: #a8c7fa;
+  --gq-primary-hover: #d3e3fd;
+  --gq-on-primary: #062e6f;
+  --gq-done: #6dd58c;
+  --gq-on-done: #0a3818;
+  --gq-surface: #1e1f20;
+  --gq-surface-hover: #333537;
+  --gq-text: #e3e3e3;
+  --gq-outline: #8e918f;
+}
+
 .gq-btn {
   flex: none;
   box-sizing: border-box;
   border: 0;
   border-radius: 999px;
-  background: #0b57d0;
-  color: #fff;
+  background: var(--gq-primary);
+  color: var(--gq-on-primary);
   font: 500 12px/20px "Google Sans", Roboto, Arial, sans-serif;
   white-space: nowrap;
   cursor: pointer;
 }
-.gq-btn:hover { background: #0842a0; }
-.gq-btn:focus-visible { outline: 2px solid #a8c7fa; outline-offset: 1px; }
-.gq-btn.gq-done { background: #146c2e; }
+.gq-btn:hover { background: var(--gq-primary-hover); }
+.gq-btn:focus-visible { outline: 2px solid var(--gq-primary); outline-offset: 1px; }
+.gq-btn.gq-done { background: var(--gq-done); color: var(--gq-on-done); }
 .gq-row { padding: 0 10px; margin-right: 8px; }
 .gq-open { display: block; width: fit-content; padding: 6px 16px; margin: 8px 0 12px; font-size: 14px; }
 .gq-read { position: relative; z-index: 10; pointer-events: auto; align-self: center; padding: 4px 12px; margin-right: 12px; }
@@ -22,3 +46,39 @@ html[data-gq-hide-tabs] .aKh:not(:has(td:not(:first-child) [role="tab"][aria-sel
 /* Taller rows. content.js measures the normal height and picks the variant that matches Gmail's layout. */
 html[data-gq-tall="table"] tr.zA { height: var(--gq-row) !important; }
 html[data-gq-tall="flex"] tr.zA { min-height: var(--gq-row) !important; align-items: center; }
+
+/* Page controls */
+.gq-pager {
+  position: relative;
+  z-index: 10;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  margin-right: 12px;
+  color: var(--gq-text);
+  font: 12px "Google Sans", Roboto, Arial, sans-serif;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.gq-page, .gq-size {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0;
+  color: var(--gq-text);
+  font: inherit;
+}
+.gq-page, .gq-size {
+  border: 1px solid var(--gq-outline);
+  border-radius: 8px;
+  background: var(--gq-surface);
+  color-scheme: light;
+}
+.gq-page { width: 44px; padding: 0 4px; text-align: center; }
+.gq-size { padding: 0 6px; cursor: pointer; }
+.gq-size:hover { background: var(--gq-surface-hover); }
+:root[data-gq-dark] :is(.gq-page, .gq-size) { color-scheme: dark; }
+:is(.gq-page, .gq-size):focus-visible { outline: 2px solid var(--gq-primary); outline-offset: 0; }
+.gq-size option { background: var(--gq-surface); color: var(--gq-text); }
+.gq-pager.gq-busy { opacity: .5; pointer-events: none; }

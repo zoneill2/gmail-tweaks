@@ -3,6 +3,7 @@ globalThis.gqDefaults = {
   enabled: true, // the main switch; off overrides everything below
   copyCodes: true,
   markRead: true,
+  pagination: true,
   hideTabs: false,
   tallRows: false,
 };
