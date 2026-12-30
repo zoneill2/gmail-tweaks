@@ -1,0 +1,147 @@
+:root {
+  color-scheme: light dark;
+  --page: #f6f8fc;
+  --card: #fff;
+  --text: #1f1f1f;
+  --muted: #444746;
+  --hover: #e8f0fe;
+  --primary: #0b57d0;
+  --on-primary: #fff;
+  --track: #e1e3e1;
+  --outline: #747775;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111314;
+    --card: #1e1f20;
+    --text: #e3e3e3;
+    --muted: #c4c7c5;
+    --hover: #28344a;
+    --primary: #a8c7fa;
+    --on-primary: #062e6f;
+    --track: #444746;
+    --outline: #8e918f;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  width: 320px;
+  margin: 0;
+  padding: 12px;
+  background: var(--page);
+  color: var(--text);
+  font: 14px/20px "Google Sans", Roboto, "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+header { display: flex; align-items: center; gap: 10px; padding: 2px 16px 12px 6px; }
+.logo { position: relative; width: 28px; height: 28px; }
+.logo img { position: absolute; inset: 0; width: 100%; transition: opacity .25s; }
+.logo .off, body:has(#enabled:not(:checked)) .logo img { opacity: 0; }
+body:has(#enabled:not(:checked)) .logo .off { opacity: 1; }
+h1 { flex: 1; margin: 0; font-size: 18px; font-weight: 500; line-height: 24px; }
+
+/* Drawers */
+/* Main switch off: dim the settings but leave the drawers usable */
+.text, .setting input { transition: opacity .25s, background-color .2s, border-color .2s; }
+body:has(#enabled:not(:checked)) :is(.text, .setting input) { opacity: .45; }
+body:has(#enabled:not(:checked)) :is(.setting, .setting input) { cursor: default; }
+
+details { overflow: hidden; border-radius: 16px; background: var(--card); interpolate-size: allow-keywords; }
+details + details { margin-top: 8px; }
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px 12px 16px;
+  border-radius: 16px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  transition: background-color .2s;
+}
+summary:hover { background: var(--hover); }
+summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .3s var(--ease);
+}
+details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+details::details-content {
+  height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: height .3s var(--ease), opacity .2s, content-visibility .3s allow-discrete;
+}
+details[open]::details-content { height: auto; opacity: 1; }
+
+/* Settings. Rows have a fixed height so nothing moves under the cursor on hover. */
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 64px;
+  margin: 0 4px 4px;
+  padding: 0 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color .2s;
+}
+.text { position: relative; flex: 1; height: 52px; }
+.name { position: absolute; inset: 16px 0 auto; transition: transform .25s var(--ease); }
+.desc {
+  position: absolute;
+  inset: 20px 0 auto;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .2s, transform .25s var(--ease);
+}
+.setting:hover, .setting:has(:focus-visible) { background: var(--hover); }
+.setting:hover .name, .setting:has(:focus-visible) .name { transform: translateY(-16px); }
+.setting:hover .desc, .setting:has(:focus-visible) .desc { opacity: 1; transform: none; }
+
+/* Switches */
+input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--outline);
+  border-radius: 12px;
+  background: var(--track);
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s;
+}
+input::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--outline);
+  transition: transform .2s var(--ease), background-color .2s;
+}
+input:checked { border-color: var(--primary); background: var(--primary); }
+input:checked::before { background: var(--on-primary); transform: translateX(16px) scale(1.33); }
+summary:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+summary:focus-visible { outline-offset: -2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::details-content { transition: none !important; }
+}

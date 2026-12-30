@@ -15,3 +15,10 @@
 .gq-row { padding: 0 10px; margin-right: 8px; }
 .gq-open { display: block; width: fit-content; padding: 6px 16px; margin: 8px 0 12px; font-size: 14px; }
 .gq-read { position: relative; z-index: 10; pointer-events: auto; align-self: center; padding: 4px 12px; margin-right: 12px; }
+
+/* Hide the tab bar, unless a tab other than the first (Primary) is open, so nobody gets stuck there. */
+html[data-gq-hide-tabs] .aKh:not(:has(td:not(:first-child) [role="tab"][aria-selected="true"])) { display: none !important; }
+
+/* Taller rows. content.js measures the normal height and picks the variant that matches Gmail's layout. */
+html[data-gq-tall="table"] tr.zA { height: var(--gq-row) !important; }
+html[data-gq-tall="flex"] tr.zA { min-height: var(--gq-row) !important; align-items: center; }

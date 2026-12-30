@@ -26,7 +26,10 @@
     }
     return null;
   }
+
   const extract = globalThis.gqExtractCode;
+  let settings = null; // loaded at the bottom
+  const isOn = (key) => settings.enabled && settings[key];
   const seen = new WeakMap(); // element -> { key, code }
 
   function codeFor(el, key, compute) {
@@ -137,7 +140,7 @@
 
   function scanToolbar() {
     if (marking) return;
-    const count = all(SEL.unreadRow).length;
+    const count = isOn("markRead") ? all(SEL.unreadRow).length : 0;
     for (const bar of all(SEL.listToolbar)) {
       let btn = bar.querySelector(".gq-read");
       if (!count) {
@@ -169,8 +172,32 @@
     schedule();
   }
 
+  // --- Layout ---
+
+  const EXTRA_ROW_HEIGHT = 8;
+  const root = document.documentElement;
+
+  function applyLayout() {
+    root.toggleAttribute("data-gq-hide-tabs", isOn("hideTabs"));
+    if (!isOn("tallRows")) {
+      root.removeAttribute("data-gq-tall");
+    } else if (!root.hasAttribute("data-gq-tall")) {
+      const rows = all(SEL.row);
+      if (!rows.length) return; // tried again on the next scan
+      const normal = Math.min(...rows.map((row) => row.getBoundingClientRect().height));
+      root.style.setProperty("--gq-row", `${normal + EXTRA_ROW_HEIGHT}px`);
+      root.setAttribute("data-gq-tall", getComputedStyle(rows[0]).display.includes("flex") ? "flex" : "table");
+    }
+  }
+
   function scan() {
+    if (!settings) return;
+    applyLayout();
     scanToolbar();
+    if (!isOn("copyCodes")) {
+      document.querySelectorAll(".gq-row, .gq-open").forEach((btn) => btn.remove());
+      return;
+    }
     document.querySelectorAll(SEL.row).forEach(scanRow);
     document.querySelectorAll(SEL.body).forEach(scanBody);
   }
@@ -236,5 +263,14 @@
     attributes: true,
     attributeFilter: ["class", "style"], // messages expanding and collapsing
   });
-  schedule();
+
+  chrome.storage.local.get(globalThis.gqDefaults).then((stored) => {
+    settings = stored;
+    schedule();
+  });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local" || !settings) return;
+    for (const key in changes) settings[key] = changes[key].newValue ?? globalThis.gqDefaults[key];
+    schedule();
+  });
 })();

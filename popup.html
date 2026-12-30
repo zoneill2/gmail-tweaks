@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gmail Tweaks</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <span class="logo"><img src="icons/icon128.png" alt=""><img class="off" src="icons/icon128-off.png" alt=""></span>
+    <h1>Gmail Tweaks</h1>
+    <input type="checkbox" role="switch" id="enabled" aria-label="Turn Gmail Tweaks on or off" title="Turn everything on or off">
+  </header>
+
+  <details id="drawer-buttons" open>
+    <summary>Buttons</summary>
+    <label class="setting">
+      <span class="text">
+        <span class="name">Copy codes</span>
+        <span class="desc">Adds a copy button to emails with a verification code.</span>
+      </span>
+      <input type="checkbox" role="switch" id="copyCodes">
+    </label>
+    <label class="setting">
+      <span class="text">
+        <span class="name">Mark all as read</span>
+        <span class="desc">Adds a button that marks every unread email on the page as read.</span>
+      </span>
+      <input type="checkbox" role="switch" id="markRead">
+    </label>
+  </details>
+
+  <details id="drawer-layout" open>
+    <summary>Layout</summary>
+    <label class="setting">
+      <span class="text">
+        <span class="name">Hide the tab bar</span>
+        <span class="desc">Other tabs' mail stays under Categories in the sidebar.</span>
+      </span>
+      <input type="checkbox" role="switch" id="hideTabs">
+    </label>
+    <label class="setting">
+      <span class="text">
+        <span class="name">Taller rows</span>
+        <span class="desc">Adds a little more height to each email in the list.</span>
+      </span>
+      <input type="checkbox" role="switch" id="tallRows">
+    </label>
+  </details>
+
+  <script src="settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
