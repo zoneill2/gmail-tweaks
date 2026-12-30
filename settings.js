@@ -4,6 +4,7 @@ globalThis.gqDefaults = {
   copyCodes: true,
   markRead: true,
   pagination: true,
+  dayDividers: true,
   hideTabs: false,
   tallRows: false,
 };

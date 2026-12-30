@@ -8,6 +8,7 @@ Chrome extension with small fixes for Gmail's website. Click the extension's ico
 - **Copy verification codes from an open email.** Same button, above the message.
 - **Mark all as read.** A button next to the page arrows shows how many emails on the page are unread and marks them all as read.
 - **Page controls.** Type a page number to jump to it, and switch between 25, 50 and 100 emails per page. The page size menu changes Gmail's own "Maximum page size" setting, so it applies everywhere you use Gmail on the web.
+- **Day dividers.** A colored bar above each day's emails (Today, Yesterday, Monday, December 28), so you can see at a glance what came in when.
 - **Hide the tab bar.** Removes the Primary / Promotions / Social strip. Off by default.
 - **Taller rows.** Adds a little height to each row in the list. Off by default.
 

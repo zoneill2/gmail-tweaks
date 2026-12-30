@@ -8,6 +8,10 @@
   --gq-surface-hover: #f0f4f9;
   --gq-text: #1f1f1f;
   --gq-outline: #747775;
+  --gq-day: #e9eef6;
+  --gq-on-day: #444746;
+  --gq-today: #c2e7ff;
+  --gq-on-today: #001d35;
 }
 /* Set by content.js when Gmail is showing a dark theme */
 :root[data-gq-dark] {
@@ -20,6 +24,10 @@
   --gq-surface-hover: #333537;
   --gq-text: #e3e3e3;
   --gq-outline: #8e918f;
+  --gq-day: #333537;
+  --gq-on-day: #c4c7c5;
+  --gq-today: #004a77;
+  --gq-on-today: #c2e7ff;
 }
 
 .gq-btn {
@@ -82,3 +90,17 @@ html[data-gq-tall="flex"] tr.zA { min-height: var(--gq-row) !important; align-it
 :is(.gq-page, .gq-size):focus-visible { outline: 2px solid var(--gq-primary); outline-offset: 0; }
 .gq-size option { background: var(--gq-surface); color: var(--gq-text); }
 .gq-pager.gq-busy { opacity: .5; pointer-events: none; }
+
+/* Day dividers */
+.gq-day > td {
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  background: var(--gq-day);
+  color: var(--gq-on-day);
+  font: 500 12px/26px "Google Sans", Roboto, Arial, sans-serif;
+  text-align: left;
+  cursor: default;
+}
+.gq-day.gq-today > td { background: var(--gq-today); color: var(--gq-on-today); }
+.gq-day-flex, .gq-day-flex > td { display: block; width: 100%; }

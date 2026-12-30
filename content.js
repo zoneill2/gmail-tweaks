@@ -12,6 +12,7 @@
     tab: '.aKh [role="tab"]',
     inboxLink: 'a[href$="#inbox"]', // in the sidebar
     checkbox: '[role="checkbox"]',
+    rowDate: "td.xW [title]", // the tooltip has the full date: "Wed, Dec 30, 2026, 1:23 PM"
     listToolbar: '[gh="tm"] .aqJ', // right side, next to the page arrows
     pageRange: ".Dj", // "1–50 of 900"
     saveSettings: '[guidedhelpid="save_changes_button"]',
@@ -411,12 +412,74 @@
     }
   }
 
+  // --- Day dividers ---
+
+  const startOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+  // { label, day }. `day` is null when the date is in a language Date can't read; the
+  // label is then Gmail's own date text, which still groups correctly.
+  function readDay(row) {
+    const el = row.querySelector(SEL.rowDate);
+    const text = el?.title.replace(/[\u202f\u00a0]/g, " ").replace(/[,\s]*\d{1,2}[:.]\d{2}(?!\d).*$/, "").trim();
+    if (!text) return null;
+    const date = /[a-z]{3}/i.test(text) ? new Date(text) : new Date(NaN);
+    if (isNaN(date)) return { label: text, day: null };
+    const day = startOfDay(date);
+    const today = startOfDay(new Date());
+    const ago = Math.round((today - day) / 864e5); // rounded because of daylight saving
+    if (ago === 0) return { label: "Today", day };
+    if (ago === 1) return { label: "Yesterday", day };
+    const year = day.getFullYear() === today.getFullYear() ? undefined : "numeric";
+    return { label: day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year }), day };
+  }
+
+  function makeDivider(label, row) {
+    const divider = document.createElement("tr");
+    divider.className = "gq-day";
+    divider.dataset.label = label;
+    // Gmail lays rows out as flex in some views, where a table row wouldn't stretch.
+    if (getComputedStyle(row).display.includes("flex")) divider.classList.add("gq-day-flex");
+    divider.classList.toggle("gq-today", label === "Today");
+    const cell = document.createElement("td");
+    cell.colSpan = Math.max(1, row.cells.length);
+    cell.textContent = label;
+    divider.append(cell);
+    return divider;
+  }
+
+  function scanDays() {
+    const keep = new Set();
+    const lists = new Map(); // one per section, for inboxes split into several
+    for (const row of isOn("dayDividers") ? all(SEL.row) : []) {
+      if (!lists.has(row.parentElement)) lists.set(row.parentElement, []);
+      lists.get(row.parentElement).push({ row, ...readDay(row) });
+    }
+    for (const rows of lists.values()) {
+      // Dividers only make sense newest first, which searches by relevance aren't.
+      const days = rows.filter((r) => r.day);
+      if (days.some((r, i) => i && r.day > days[i - 1].day)) continue;
+      let previous;
+      for (const { row, label } of rows) {
+        if (!label || label === previous) continue;
+        previous = label;
+        let divider = row.previousElementSibling;
+        if (!divider?.matches(".gq-day") || divider.dataset.label !== label) {
+          divider = makeDivider(label, row);
+          row.before(divider);
+        }
+        keep.add(divider);
+      }
+    }
+    for (const divider of document.querySelectorAll(".gq-day")) if (!keep.has(divider)) divider.remove();
+  }
+
   function scan() {
     if (!settings) return;
     applyTheme();
     applyLayout();
     scanToolbar();
     scanPager();
+    scanDays();
     if (!isOn("copyCodes")) {
       document.querySelectorAll(".gq-row, .gq-open").forEach((btn) => btn.remove());
       return;
@@ -457,9 +520,10 @@
     window.addEventListener(
       type,
       (e) => {
-        const btn = e.target instanceof Element && e.target.closest(".gq-btn, .gq-pager");
+        const btn = e.target instanceof Element && e.target.closest(".gq-btn, .gq-pager, .gq-day");
         if (!btn) return;
         e.stopImmediatePropagation();
+        if (btn.matches(".gq-day")) return;
         if (btn.matches(".gq-pager")) {
           if (type === "keydown" && e.key === "Escape" && e.target.matches(".gq-page")) {
             e.target.value = btn.dataset.page;
