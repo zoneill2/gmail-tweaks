@@ -27,7 +27,7 @@ const cases = [
 ];
 let failed = 0;
 for (const [text, want] of cases) {
-  const got = gccExtractCode(text);
+  const got = gqExtractCode(text);
   if (got !== want) { failed++; console.log("FAIL", JSON.stringify(text), "want", want, "got", got); }
 }
 console.log(`${cases.length - failed}/${cases.length} passed`);

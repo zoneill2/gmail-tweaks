@@ -94,5 +94,5 @@
     return best && best.value;
   }
 
-  globalThis.gccExtractCode = extractCode;
+  globalThis.gqExtractCode = extractCode;
 })();
